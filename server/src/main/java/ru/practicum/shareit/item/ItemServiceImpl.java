@@ -174,10 +174,6 @@ public class ItemServiceImpl implements ItemService {
     public List<ItemDto> search(String text, int from, int size) {
         log.info("Поиск вещей по тексту: {}", text);
 
-        if (text == null || text.isBlank()) {
-            return PageRequestUtils.slice(List.of(), from, size);
-        }
-
         List<ItemDto> found = itemRepository.search(text.trim()).stream()
                 .map(ItemMapper::toItemDto)
                 .toList();

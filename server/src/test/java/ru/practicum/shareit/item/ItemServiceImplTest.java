@@ -301,13 +301,6 @@ class ItemServiceImplTest {
     }
 
     @Test
-    void searchShouldReturnEmptyForBlankTextWithoutQueryingRepository() {
-        assertTrue(itemService.search("  ", 0, 10).isEmpty());
-        assertTrue(itemService.search(null, 0, 10).isEmpty());
-        verifyNoInteractions(itemRepository);
-    }
-
-    @Test
     void searchShouldTrimTextBeforeRepositoryCall() {
         when(itemRepository.search("drill")).thenReturn(List.of(item));
 

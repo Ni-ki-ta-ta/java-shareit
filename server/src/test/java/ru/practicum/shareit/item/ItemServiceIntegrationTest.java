@@ -153,7 +153,6 @@ class ItemServiceIntegrationTest {
         createItem("drill" + token + "broken", "Powerful tool", false);
 
         assertEquals(1, itemService.search("DRILL" + token.toUpperCase(), 0, 10).size());
-        assertTrue(itemService.search("   ", 0, 10).isEmpty());
     }
 
     @Test

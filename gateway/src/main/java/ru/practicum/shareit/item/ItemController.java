@@ -20,6 +20,8 @@ import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.UpdateItemDto;
 
+import java.util.List;
+
 @Slf4j
 @Validated
 @RestController
@@ -76,6 +78,11 @@ public class ItemController {
     public ResponseEntity<Object> search(@RequestParam String text,
                                          @PositiveOrZero @RequestParam(defaultValue = "0") Integer from,
                                          @Positive @RequestParam(defaultValue = "10") Integer size) {
+        if (text.isBlank()) {
+            log.info("Поиск вещей: текст запроса пустой, возвращаем пустой список");
+            return ResponseEntity.ok(List.of());
+        }
+
         log.info("Поиск вещей по тексту: {}", text);
         return itemClient.search(text, from, size);
     }

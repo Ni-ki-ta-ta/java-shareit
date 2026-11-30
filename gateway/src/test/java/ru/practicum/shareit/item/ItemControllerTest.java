@@ -228,6 +228,15 @@ class ItemControllerTest {
     }
 
     @Test
+    void searchShouldReturnEmptyListForBlankTextWithoutCallingClient() throws Exception {
+        mockMvc.perform(get("/items/search").param("text", "   "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        verifyNoInteractions(itemClient);
+    }
+
+    @Test
     void searchShouldReturn400WhenTextIsMissing() throws Exception {
         mockMvc.perform(get("/items/search"))
                 .andExpect(status().isBadRequest());
