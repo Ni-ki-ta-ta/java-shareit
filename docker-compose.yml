@@ -1,19 +1,39 @@
 services:
-  shareit-db:
-    image: postgres:16-alpine
-    container_name: shareit-db
+  gateway:
+    build: gateway
+    image: shareit-gateway
+    container_name: shareit-gateway
     ports:
-      - "5433:5432"
+      - "8080:8080"
+    depends_on:
+      - server
     environment:
-      POSTGRES_DB: shareit
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - shareit-postgres-data:/var/lib/postgresql/data
+      - SHAREIT_SERVER_URL=http://server:9090
+
+  server:
+    build: server
+    image: shareit-server
+    container_name: shareit-server
+    ports:
+      - "9090:9090"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/shareit
+      - SPRING_DATASOURCE_USERNAME=shareit
+      - SPRING_DATASOURCE_PASSWORD=shareit
+
+  db:
+    image: postgres:16.1
+    container_name: postgres
+    ports:
+      - "6541:5432"
+    environment:
+      - POSTGRES_PASSWORD=shareit
+      - POSTGRES_USER=shareit
+      - POSTGRES_DB=shareit
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d shareit"]
-      interval: 5s
+      test: pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER
       timeout: 5s
+      interval: 5s
       retries: 10
-volumes:
-  shareit-postgres-data:
